@@ -1,6 +1,7 @@
 import pytest
 import requests
-from helpers import Endpoints, generate_random_string
+from helpers.endpoints import Endpoints
+from helpers import generate_random_string
 
 @pytest.fixture
 def create_and_delete_courier():
@@ -32,6 +33,7 @@ def create_and_delete_courier():
 
     yield login, password, courier_id
 
-    # После выполнения теста, удаляем курьера, если его ID был получен
+    # Удаление курьера независимо от результата теста
     if courier_id:
-        requests.delete(f"{Endpoints.DELETE_COURIER}{courier_id}")
+            delete_response = requests.delete(f"{Endpoints.DELETE_COURIER}{courier_id}")
+            assert delete_response.status_code == 200 or delete_response.status_code == 204, "Не удалось удалить курьера"

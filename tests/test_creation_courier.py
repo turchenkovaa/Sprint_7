@@ -1,16 +1,11 @@
 import pytest
 import requests
 import allure
-import random
-import string
-from helpers import Endpoints, COURIER_TEST_DATA
+from helpers.endpoints import Endpoints
+from helpers import generate_random_string, COURIER_TEST_DATA
+
 
 class TestCreateCourier:
-
-    def generate_random_string(self, length=10):
-        # Генерируем случайную строку из строчных букв английского алфавита заданной длины
-        letters = string.ascii_lowercase
-        return ''.join(random.choice(letters) for i in range(length))
 
     @allure.title("Успешное создание курьера")
     def test_create_courier_success(self):
@@ -20,24 +15,14 @@ class TestCreateCourier:
             password = "password123"
             first_name = "Test User"
         
-        # Отправляем POST-запрос на создание курьера с подготовленными данными
-        with allure.step("Отправляем запрос на создание курьера"):
-            payload = {"login": login, "password": password, "firstName": first_name}
-            response = requests.post(Endpoints.CREATE_COURIER, json=payload)
-        
-        # Проверяем, что сервер ответил успешным кодом и вернул подтверждение
+        payload = {"login": login, "password": password, "firstName": first_name}
+        response = requests.post(Endpoints.CREATE_COURIER, json=payload)
+
         with allure.step("Проверяем, что курьер создан успешно"):
             assert response.status_code == 201, f"Ожидается статус 201, получен {response.status_code}"
-            assert response.json().get("ok") == True, "В ответе должно быть ok: true"
-        
-        with allure.step("Удаляем тестового курьера для очистки данных"):
-            login_response = requests.post(
-                Endpoints.LOGIN_COURIER, 
-                json={"login": login, "password": password}
-            )
-            if login_response.status_code == 200:
-                courier_id = login_response.json().get("id")
-                requests.delete(f"{Endpoints.DELETE_COURIER}{courier_id}")
+            assert response.json().get("ok") is True, "В ответе должно быть ok: true"
+
+        # Удаление курьера в фикстуре
 
     @allure.title("Попытка создать курьера с уже существующим логином")
     def test_create_duplicate_courier(self, create_and_delete_courier):

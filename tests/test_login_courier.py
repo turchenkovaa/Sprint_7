@@ -44,12 +44,7 @@ class TestLoginCourier:
         with allure.step("Отправляем запрос с некорректными данными"):
             payload = COURIER_TEST_DATA[field_name]
             response = requests.post(Endpoints.LOGIN_COURIER, json=payload)
-        
-        # Проверяем, что сервер возвращает ожидаемый код ошибки,
-        # а также сообщение об ошибке, если это не таймаут
-        # Исключение по таймауту добавлено, т.к. при 504 тело ответа может отсутствовать или быть непредсказуемым
+            
         with allure.step("Валидация полученного ответа"):
             assert response.status_code == expected_code, f"Ожидается код {expected_code}"
-            if expected_code != 504:  # Исключаем проверку для таймаута
-                assert "message" in response.json(), "Ответ должен содержать сообщение об ошибке"
-                
+            assert "message" in response.json(), "Ответ должен содержать сообщение об ошибке"
